@@ -7,8 +7,20 @@
     width="100%"
   >
 </p>
+<p align="center">
+  <a href="https://pypi.org/project/basetypes/">
+    <img src="https://img.shields.io/pypi/v/basetypes?style=for-the-badge&color=3775A9" alt="PyPI">
+  </a>
+  &nbsp;
+  <a href="https://github.com/abbasfaamarzi/basetypes/actions">
+    <img src="https://img.shields.io/github/actions/workflow/status/abbasfaamarzi/basetypes/python-ci.yml?style=for-the-badge&color=3776AB" alt="Python CI">
+  </a>
+  &nbsp;
+  <a href="https://opensource.org/licenses/MIT">
+    <img src="https://img.shields.io/badge/License-MIT-F7D046?style=for-the-badge" alt="License: MIT">
+  </a>
+</p>
 # basetypes
-
 **A lightweight, typed Python utility library for everyday data structures and operations.**
 
 `basetypes` provides reusable utilities for data conversion, deterministic hashing, attribute-access dictionaries, class introspection, set operations, sequence navigation, and hash-linked page chains.
