@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+*.whl
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build artifacts
+build/
+dist/
+
+# setuptools-scm generated version
+_version.py
+src/*/_version.py
+
+# Testing and coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# IDE
+.idea/
+.vscode/
+.falcon/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Local logs
+*.log
+
+# Local recovery and tooling
+recovery/
+swifthub/
+
+
+# Local execution artifacts
+executed_commands.json
+file_reader.json
+
+# Windows helper scripts
+*.bat

@@ -1,0 +1,22 @@
+include README.md
+include LICENSE
+include pyproject.toml
+include typesbase.png
+
+recursive-include src/typesbase *.py
+include src/typesbase/py.typed
+
+recursive-include tests *.py
+recursive-include .github/workflows *.yml
+
+prune .idea
+prune recovery
+prune swifthub
+prune build
+prune dist
+
+global-exclude *.py[cod]
+global-exclude *.log
+global-exclude .DS_Store
+global-exclude Thumbs.db
+exclude .gitignore
