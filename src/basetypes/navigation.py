@@ -121,6 +121,7 @@ class Iter:
     """
 
     current_index: int = 0
+    loop: bool = False
 
     # ------------------------------------------------------------------
     # cursor state
@@ -129,6 +130,11 @@ class Iter:
     def current_index_value(self) -> Any:
         """Element at the current cursor position."""
         return self[self.current_index]  # type: ignore[index]
+
+    @property
+    def last_value_index(self) -> int:
+        """Index of the last element, or ``0`` for an empty sequence."""
+        return max(len(self) - 1, 0)  # type: ignore[arg-type]
 
     # ------------------------------------------------------------------
     # endpoints
@@ -142,11 +148,6 @@ class Iter:
     def last_element(self) -> Any:
         """Last element of the sequence."""
         return self[-1]  # type: ignore[index]
-
-    @property
-    def last_value_index(self) -> int:
-        """Index of the last element, or ``0`` for an empty sequence."""
-        return max(len(self) - 1, 0)  # type: ignore[arg-type]
 
     def both_end_of_the_list(self) -> bool:
         """Return ``True`` when the cursor is at both ends of the sequence.
@@ -169,17 +170,57 @@ class Iter:
     # ------------------------------------------------------------------
     # movement
     # ------------------------------------------------------------------
+    @property
     def next(self) -> Any:
-        """Return the element after the current cursor position."""
-        return self[self.current_index + 1]  # type: ignore[index]
+        """Advance the cursor and return the new current value.
 
+        Raises :class:`StopIteration` when moving past the end while
+        ``loop`` is ``False``. When ``loop`` is ``True``, wraps around to
+        the first element. Also raises :class:`StopIteration` on an empty
+        sequence.
+        """
+        length = len(self)  # type: ignore[arg-type]
+        if length == 0:
+            raise StopIteration
+        next_idx = self.current_index + 1
+        if next_idx >= length:
+            if not self.loop:
+                raise StopIteration
+            next_idx = 0
+        self.current_index = next_idx
+        return self[next_idx]  # type: ignore[index]
+
+    @property
     def previous(self) -> Any:
-        """Return the element before the current cursor position."""
-        return self[self.current_index - 1]  # type: ignore[index]
+        """Move the cursor backward and return the new current value.
 
-    def move_element(self, steps: int) -> Any:
-        """Return the element ``steps`` positions away from the cursor."""
-        return self[self.current_index + steps]  # type: ignore[index]
+        Raises :class:`StopIteration` when moving before the start while
+        ``loop`` is ``False``. When ``loop`` is ``True``, wraps around to
+        the last element. Also raises :class:`StopIteration` on an empty
+        sequence.
+        """
+        length = len(self)  # type: ignore[arg-type]
+        if length == 0:
+            raise StopIteration
+        prev_idx = self.current_index - 1
+        if prev_idx < 0:
+            if not self.loop:
+                raise StopIteration
+            prev_idx = length - 1
+        self.current_index = prev_idx
+        return self[prev_idx]  # type: ignore[index]
+
+    def move_element(self, element_index: int, insert_index: int) -> None:
+        """Move the element at *element_index* to *insert_index* in place.
+
+        Both indices refer to positions in the list *before* the move.
+        After the call, the moved element sits at ``insert_index`` in the
+        resulting list. If the two indices are equal the call is a no-op.
+        """
+        if element_index == insert_index:
+            return
+        element = self.pop(element_index)  # type: ignore[attr-defined]
+        self.insert(insert_index, element)  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------------
     # index mutation
@@ -203,6 +244,10 @@ class Iter:
     def set_current_index(self, idx: int) -> None:
         """Alias for :meth:`set_index`; matches the ``current_index`` property."""
         self.set_index(idx)
+
+    def set_index_by_value(self, value: Any) -> None:
+        """Set the cursor to the position of *value*."""
+        self.current_index = self.index(value)  # type: ignore[attr-defined]
 
 
 class IterChain:

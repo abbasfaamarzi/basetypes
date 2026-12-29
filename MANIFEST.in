@@ -1,10 +1,10 @@
 include README.md
 include LICENSE
 include pyproject.toml
-include typesbase.png
+include basetypes.png
 
-recursive-include src/typesbase *.py
-include src/typesbase/py.typed
+recursive-include src/basetypes *.py
+include src/basetypes/py.typed
 
 recursive-include tests *.py
 recursive-include .github/workflows *.yml
