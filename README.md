@@ -22,7 +22,7 @@
 </p>
 # basetypes
 **A lightweight, typed Python utility library for everyday data structures and operations.**
-  PyPI Python CI License: MIT
+ 
 `basetypes` provides reusable utilities for data conversion, deterministic hashing, attribute-access dictionaries, class introspection, set operations, sequence navigation, and hash-linked page chains.
 
 Designed for Python 3.10+ with no runtime dependencies.
