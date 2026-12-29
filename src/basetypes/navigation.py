@@ -89,105 +89,120 @@ class Indexing:
         return self[-1] if len(self) else None
 
     def set_index(self: _SequenceHost, idx: int) -> None:
-        """Set the cursor to a valid sequence index."""
-        if not 0 <= idx < len(self):
+        """Set the cursor to a valid sequence index.
+
+        Negative indices are interpreted as in Python's normal indexing.
+        Raises :class:`IndexError` when *idx* is out of range.
+        """
+        length = len(self)
+        if idx < 0:
+            idx += length
+        if idx < 0 or idx >= length:
             raise IndexError(
                 f"index {idx} out of range for {type(self).__name__} "
-                f"of length {len(self)}"
+                f"of length {length}"
             )
         self.current_index = idx
+
+    def set_current_index(self: _SequenceHost, idx: int) -> None:
+        """Alias for :meth:`set_index`; matches the ``current_index`` property."""
+        self.set_index(idx)
 
     def set_index_by_value(self: _SequenceHost, value: Any) -> None:
         """Set the cursor to the position of *value*."""
         self.current_index = self.index(value)
 
 
-class Iter(Indexing):
-    """Bidirectional cursor navigation for mutable sequence-like classes."""
+class Iter:
+    """Mixin for list-like iterable types with cursor-based navigation.
 
-    loop: bool = False
+    The host class is expected to implement ``__getitem__`` and ``__len__``
+    (for example by inheriting from ``list``).
+    """
+
+    current_index: int = 0
+
+    # ------------------------------------------------------------------
+    # cursor state
+    # ------------------------------------------------------------------
+    @property
+    def current_index_value(self) -> Any:
+        """Element at the current cursor position."""
+        return self[self.current_index]  # type: ignore[index]
+
+    # ------------------------------------------------------------------
+    # endpoints
+    # ------------------------------------------------------------------
+    @property
+    def first_element(self) -> Any:
+        """First element of the sequence."""
+        return self[0]  # type: ignore[index]
 
     @property
-    def current_index_value(self: _SequenceHost) -> Any | None:
-        """Return the element at the cursor, or ``None`` when empty."""
-        return self[self.current_index] if len(self) else None
+    def last_element(self) -> Any:
+        """Last element of the sequence."""
+        return self[-1]  # type: ignore[index]
 
     @property
-    def last_value_index(self: _SequenceHost) -> int:
-        """Return the index of the final element, or ``-1`` when empty."""
-        return len(self) - 1
+    def last_value_index(self) -> int:
+        """Index of the last element, or ``0`` for an empty sequence."""
+        return max(len(self) - 1, 0)  # type: ignore[arg-type]
 
-    @property
-    def next(self: _SequenceHost) -> Any:
-        """Advance and return the next element; raise at the end if not looping."""
-        if len(self) == 0:
-            raise StopIteration
-        if self.current_index >= len(self) - 1:
-            if not self.loop:
-                raise StopIteration
-            self.current_index = 0
-        else:
-            self.current_index += 1
-        return self[self.current_index]
+    def both_end_of_the_list(self) -> bool:
+        """Return ``True`` when the cursor is at both ends of the sequence.
 
-    @property
-    def previous(self: _SequenceHost) -> Any:
-        """Move backward and return the previous element; raise at the start."""
-        if len(self) == 0:
-            raise StopIteration
-        if self.current_index <= 0:
-            if not self.loop:
-                raise StopIteration
-            self.current_index = len(self) - 1
-        else:
-            self.current_index -= 1
-        return self[self.current_index]
+        This is only possible for a single-element sequence with the cursor
+        sitting on that element (index ``0``).
+        """
+        return len(self) == 1 and self.current_index == 0  # type: ignore[arg-type]
 
-    def move_element(
-        self: _SequenceHost,
-        element_index: int,
-        insert_index: int,
-    ) -> None:
-        """Move an element from one sequence index to another."""
-        self.insert(insert_index, self.pop(element_index))
-
-    def move_current_value_to_index(
-        self: _SequenceHost,
-        element_index: int,
-    ) -> None:
-        """Move the current element to *element_index*."""
-        self.move_element(self.current_index, element_index)
-
-    def nex_block(self: _SequenceHost) -> None:
-        """Advance the cursor once, ignoring the returned value."""
-        _ = self.next
-
-    @property
-    def first_and_last(
-        self: _SequenceHost,
-    ) -> tuple[Any | None, Any | None]:
-        """Return the first and last sequence elements."""
-        return self.first_element, self.last_element
-
-    @property
-    def both_end_of_the_list(
-        self: _SequenceHost,
-    ) -> tuple[Any | None, Any | None]:
-        """Compatibility alias returning the first and last elements."""
-        return self.first_element, self.last_element
-
-    @property
-    def both_end_of_the_lis(
-        self: _SequenceHost,
-    ) -> tuple[Any | None, Any | None]:
-        """Deprecated misspelled alias; use ``both_end_of_the_list``."""
+    def both_end_of_the_lis(self) -> bool:
+        """Deprecated misspelled alias for :meth:`both_end_of_the_list`."""
         warnings.warn(
             "both_end_of_the_lis is deprecated (typo); "
             "use both_end_of_the_list instead",
             DeprecationWarning,
             stacklevel=2,
         )
-        return self.both_end_of_the_list
+        return self.both_end_of_the_list()
+
+    # ------------------------------------------------------------------
+    # movement
+    # ------------------------------------------------------------------
+    def next(self) -> Any:
+        """Return the element after the current cursor position."""
+        return self[self.current_index + 1]  # type: ignore[index]
+
+    def previous(self) -> Any:
+        """Return the element before the current cursor position."""
+        return self[self.current_index - 1]  # type: ignore[index]
+
+    def move_element(self, steps: int) -> Any:
+        """Return the element ``steps`` positions away from the cursor."""
+        return self[self.current_index + steps]  # type: ignore[index]
+
+    # ------------------------------------------------------------------
+    # index mutation
+    # ------------------------------------------------------------------
+    def set_index(self, idx: int) -> None:
+        """Set the cursor to ``idx``.
+
+        Negative indices are interpreted as in Python's normal indexing
+        (``-1`` is the last element). Raises :class:`IndexError` when the
+        index is out of range.
+        """
+        length = len(self)  # type: ignore[arg-type]
+        if idx < 0:
+            idx += length
+        if idx < 0 or idx >= length:
+            raise IndexError(
+                f"index {idx} out of range for length {length}"
+            )
+        self.current_index = idx
+
+    def set_current_index(self, idx: int) -> None:
+        """Alias for :meth:`set_index`; matches the ``current_index`` property."""
+        self.set_index(idx)
 
 
 class IterChain:
