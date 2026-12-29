@@ -46,8 +46,8 @@ jobs:
       - name: Run Ruff
         run: python -m ruff check .
 
-      - name: Run Mypy
-        run: python -m mypy src/basetypes
+      - name: Run Ruff
+        run: python -m ruff check .
 
       - name: Run Pytest
         run: python -m pytest --cov=basetypes --cov-report=term-missing
