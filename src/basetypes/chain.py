@@ -63,8 +63,9 @@ class LedgerPagesChain(ObjectHash, IterChain, dict[int, dict[str, Any]]):
         return True
 
     def generate_previous_hash(self) -> None:
-        """Update the current page link using its actual predecessor."""
         keys = sorted(self)
+        if self.current_index not in keys:
+            raise KeyError(self.current_index)
         position = keys.index(self.current_index)
         self[self.current_index]["previous_hash"] = (
             self.hasher(self[keys[position - 1]]) if position else "0"
